@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Day</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{ --primary:#ff758c; }
+
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:radial-gradient(circle at bottom,#1a1446,#0f0c29 70%);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+overflow:hidden;
+}
+
+/* ===== BINTANG BACKGROUND ===== */
+.star{
+position:fixed;
+width:2px;
+height:2px;
+background:white;
+border-radius:50%;
+opacity:.8;
+animation:twinkle 4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle{
+from{opacity:.2; transform:scale(1);}
+to{opacity:1; transform:scale(1.5);}
+}
+
+/* ===== BALON SMOOTH ===== */
+.balloon{
+position:fixed;
+bottom:-120px;
+width:35px;
+height:50px;
+border-radius:50%;
+opacity:.85;
+animation:floatUp 14s ease-in-out forwards;
+z-index:1;
+}
+.balloon:after{
+content:"";
+position:absolute;
+width:2px;
+height:45px;
+background:white;
+left:50%;
+bottom:-45px;
+}
+@keyframes floatUp{
+0%{transform:translateY(0) translateX(0);}
+25%{transform:translateY(-25vh) translateX(-15px);}
+50%{transform:translateY(-55vh) translateX(15px);}
+75%{transform:translateY(-85vh) translateX(-10px);}
+100%{transform:translateY(-120vh) translateX(10px);opacity:0;}
+}
+
+/* ===== CONTAINER ===== */
+.container{
+width:90%;
+max-width:380px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(20px);
+padding:25px;
+border-radius:25px;
+box-shadow:0 20px 40px rgba(0,0,0,.5);
+text-align:center;
+z-index:10;
+}
+
+/* ===== GAME ===== */
+.grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:12px;
+margin-top:20px;
+perspective:1000px;
+}
+.card{
+position:relative;
+aspect-ratio:1;
+transform-style:preserve-3d;
+transition:transform .6s cubic-bezier(.68,-0.55,.27,1.55);
+cursor:pointer;
+}
+.card-inner{
+position:absolute;
+width:100%;
+height:100%;
+border-radius:15px;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:1.6rem;
+backface-visibility:hidden;
+}
+.front{ background:rgba(255,255,255,.15); }
+.back{
+background:var(--primary);
+transform:rotateY(180deg);
+}
+.card.flipped{ transform:rotateY(180deg); }
+
+/* ===== SECTION ===== */
+.section{display:none;}
+.active{display:block;animation:fade .8s ease;}
+@keyframes fade{
+from{opacity:0;transform:scale(.95);}
+to{opacity:1;transform:scale(1);}
+}
+
+/* ===== CAKE ===== */
+#cake-wrapper{
+position:relative;
+display:inline-block;
+}
+
+#cake-icon{
+font-size:5rem;
+transition:all 1s cubic-bezier(.68,-0.55,.27,1.55);
+}
+
+/* api lilin */
+.flame{
+position:absolute;
+top:5px;
+left:50%;
+transform:translateX(-50%);
+width:12px;
+height:20px;
+background:radial-gradient(circle,#fff 20%,orange 60%,red 100%);
+border-radius:50%;
+animation:flicker .3s infinite alternate;
+}
+@keyframes flicker{
+from{transform:translateX(-50%) scale(1);}
+to{transform:translateX(-50%) scale(1.2);}
+}
+
+/* smoke */
+.smoke{
+position:absolute;
+top:0;
+left:50%;
+width:8px;
+height:8px;
+background:rgba(200,200,200,.6);
+border-radius:50%;
+animation:smokeUp 2s ease-out forwards;
+}
+@keyframes smokeUp{
+to{
+transform:translate(-50%,-80px) scale(2);
+opacity:0;
+}
+}
+
+/* CONFETTI */
+.confetti{
+position:fixed;
+width:8px;
+height:8px;
+top:0;
+animation:fall 3s ease-out forwards;
+}
+@keyframes fall{
+to{
+transform:translateY(100vh) rotate(720deg);
+opacity:0;
+}
+}
+
+/* SPARKLE */
+.sparkle{
+position:fixed;
+width:4px;
+height:4px;
+background:white;
+border-radius:50%;
+animation:sparkleFall 4s linear forwards;
+}
+@keyframes sparkleFall{
+to{
+transform:translateY(100vh);
+opacity:0;
+}
+}
+
+/* PROFILE */
+.profile-img{
+width:130px;
+height:130px;
+border-radius:50%;
+border:4px solid var(--primary);
+object-fit:cover;
+margin-bottom:15px;
+animation:floating 4s ease-in-out infinite;
+}
+@keyframes floating{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-12px);}
+}
+
+/* BUTTON */
+button{
+margin-top:20px;
+padding:10px 25px;
+border:none;
+border-radius:30px;
+background:linear-gradient(45deg,#ff758c,#ff7eb3);
+color:white;
+cursor:pointer;
+transition:.3s;
+}
+button:hover{ transform:scale(1.05); }
+
+.photo-slide{display:none;}
+.active-slide{display:block;}
+
+#music-control{
+position:fixed;
+top:20px;
+right:20px;
+cursor:pointer;
+z-index:100;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="mySong" autoplay loop>
+<source src="monokron.mp4" type="audio/mp3">
+</audio>
+
+<div id="music-control" onclick="toggleMusic()">🎵</div>
+
+<div class="container">
+
+<div id="game-sec" class="section active">
+<h3>A Little Game 🎁</h3>
+<div class="grid" id="grid"></div>
+</div>
+
+<div id="cake-sec" class="section">
+<h2>Make A Wish 🥳</h2>
+<div id="cake-wrapper">
+<div id="cake-icon">🎂</div>
+<div class="flame" id="flame"></div>
+</div>
+<button onclick="blow()">Tiup Lilin</button>
+</div>
+
+<div id="final-sec" class="section">
+<div class="photo-slide active-slide">
+<img src="asnita3.jpg" class="profile-img">
+<h2>Happy Birthday Sayang🥰</h2>
+Semogaa inii bukann hanya tentangg bertambahnyaa usiaa nitaa, tapii tentang betapaa berharganya nitaa bagi duniaa… terutamaanyaa bagii tiaa.
+Terimaa kasihh sudahh bertahann sejauhh inii yaaa sayangg, udaa kuatt melewati hall hall yang mungkinn gaa semuaa orangg tauu.
+</p>
+<p>
+Semoga di usiaa yangg baruu ini, nitaa selaluu bahagiaa, dan bahagianyaa datangg tanpaa haruss nitaa kejar terlaluu jauhh.
+Selamatt ulangg tahunn sayangg… nitaa pantass dicintaii lebihh darii yangg nitaa kiraa.💖 💫
+</p>
+</div>
+<div class="photo-slide">
+<img src="asnita4.jpg" class="profile-img">
+<h2>You Are Special 💖</h2>
+<p>Lebihh darii yangg nitaa lihatt dii cerminn,
+lebih darii apaa punn yang pernahh orangg katakann.
+Nitaa tuhh seorangg perempuann dengann hatii yangg kuatt dann tuluss.
+Di balikk lembutnyaa nitaa, ada keberanian besarr yangg gaa semuaa orangg punyaa.
+Ada kekuatan didalam caraa nitaa bertahann, dan keindahann dalam caraa nitaa tetap peduli meskii keadaann sendirii gaa selalu mudahh.
+</p>
+<p>
+Mungkinn nitaa ngerasaa nitaa tuhh biasaa ajaa… tapii bagii tiaa 
+Nitaa bukann sekadarr “adaa”.
+Nitaa ituu istimewaa. Nitaa berhargaa. 🤍
+</p>
+</div>
+<button onclick="nextSlide()">Next ➡</button>
+</div>
+
+</div>
+
+<script>
+const symbols=['❤️','🎁','⭐','🌸','🎈','✨','❤️','🎁','⭐','🌸','🎈','✨'];
+let flipped=[],matches=0;
+const song=document.getElementById("mySong");
+
+window.addEventListener("load",()=>{
+song.volume=.5;
+song.play().catch(()=>{
+document.body.addEventListener("click",()=>song.play(),{once:true});
+});
+});
+
+/* BINTANG */
+for(let i=0;i<80;i++){
+let star=document.createElement("div");
+star.className="star";
+star.style.top=Math.random()*100+"%";
+star.style.left=Math.random()*100+"%";
+star.style.animationDuration=(2+Math.random()*3)+"s";
+document.body.appendChild(star);
+}
+
+/* BALON */
+function createBalloon(){
+let b=document.createElement("div");
+b.className="balloon";
+b.style.left=Math.random()*100+"%";
+b.style.background=`hsl(${Math.random()*360},70%,60%)`;
+document.body.appendChild(b);
+setTimeout(()=>b.remove(),14000);
+}
+setInterval(createBalloon,1200);
+
+/* GAME */
+function init(){
+const grid=document.getElementById("grid");
+symbols.sort(()=>Math.random()-0.5).forEach(s=>{
+let card=document.createElement("div");
+card.className="card";
+let front=document.createElement("div");
+front.className="card-inner front";
+let back=document.createElement("div");
+back.className="card-inner back";
+back.innerText=s;
+card.appendChild(front);
+card.appendChild(back);
+card.onclick=()=>{
+if(flipped.length<2 && !card.classList.contains("flipped")){
+card.classList.add("flipped");
+flipped.push({card,s});
+if(flipped.length===2) setTimeout(check,600);
+}
+};
+grid.appendChild(card);
+});
+}
+function check(){
+if(flipped[0].s===flipped[1].s){
+matches++;
+if(matches===6){
+setTimeout(()=>{
+document.getElementById("game-sec").classList.remove("active");
+document.getElementById("cake-sec").classList.add("active");
+},800);
+}
+}else{
+flipped.forEach(o=>o.card.classList.remove("flipped"));
+}
+flipped=[];
+}
+
+/* CONFETTI */
+function createConfetti(){
+for(let i=0;i<80;i++){
+let c=document.createElement("div");
+c.className="confetti";
+c.style.left=Math.random()*100+"%";
+c.style.background=`hsl(${Math.random()*360},100%,50%)`;
+document.body.appendChild(c);
+setTimeout(()=>c.remove(),3000);
+}
+}
+
+/* SPARKLE */
+function createSparkle(){
+for(let i=0;i<40;i++){
+let s=document.createElement("div");
+s.className="sparkle";
+s.style.left=Math.random()*100+"%";
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),4000);
+}
+}
+
+/* TIUP LILIN SUPER SMOOTH */
+function blow(){
+document.getElementById("flame").remove();
+
+let smoke=document.createElement("div");
+smoke.className="smoke";
+document.getElementById("cake-wrapper").appendChild(smoke);
+
+createConfetti();
+createSparkle();
+
+setTimeout(()=>{
+document.getElementById("cake-sec").classList.remove("active");
+document.getElementById("final-sec").classList.add("active");
+},1800);
+}
+
+/* SLIDE */
+let current=0;
+const slides=document.querySelectorAll(".photo-slide");
+function nextSlide(){
+slides[current].classList.remove("active-slide");
+current=(current+1)%slides.length;
+slides[current].classList.add("active-slide");
+}
+
+function toggleMusic(){
+song.paused? song.play():song.pause();
+}
+
+init();
+</script>
+
+</body>
+</html>
